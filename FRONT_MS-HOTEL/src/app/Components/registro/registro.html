@@ -1,0 +1,46 @@
+<div class="auth-container">
+    <div class="card auth-card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5">
+            <h2 class="fw-bold text-secondary text-center mb-2">
+                Crear cuenta
+            </h2>
+
+            <p class="text-center text-muted mb-4">
+                Registrate para acceder al sistema
+            </p>
+
+            <form >
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Usuario:</label>
+                    <input type="text" class="form-control form-control-lg" name="username"
+                    placeholder="Elige un nombre de usuario"[(ngModel)]="username">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Contraseña:</label>
+                    <input type="password" class="form-control form-control-lg" name="password"
+                    placeholder="Elige una contraseña"[(ngModel)]="password">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Confirma la Contraseña:</label>
+                    <input type="password" class="form-control form-control-lg" name="confirm"
+                    placeholder="Elige una contraseña"[(ngModel)]="confirm">
+                </div>
+                <div class="d-grid mb-4">
+                    <button class="btn btn-success btn-lg shadow-sm" type="button" (click)
+                    ="registrar()">
+                        Registrar
+                    </button>
+                </div>
+                
+                <p class="text-center text-muted mb-0">
+                    ¿Ya tienens una cuenta?
+                    <a class="link-primary fw-semibold" style="cursor: pointer;"(click)
+                    ="login()">
+                    Inicia Sesion</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+
+

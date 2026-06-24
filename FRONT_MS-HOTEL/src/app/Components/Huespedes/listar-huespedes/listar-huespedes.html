@@ -1,0 +1,68 @@
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Listado de Huéspedes</h2>
+
+    <button class="btn btn-primary" (click)="nuevoHuesped()">
+      + Nuevo Huésped
+    </button>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body">
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Edad</th>
+              <th>Teléfono</th>
+              <th>Tipo ID</th>
+              <th>Estatus</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let h of huespedes">
+
+              <td>{{ h.id }}</td>
+              <td>{{ h.nombre }}</td>
+              <td>{{ h.email }}</td>
+              <td>{{ h.edad }}</td>
+              <td>{{ h.telefono }}</td>
+              <td>{{ h.tipoIdentificacion }}</td>
+              <td>
+                <span class="badge"
+                  [ngClass]="h.estatus === 'ACTIVO' ? 'bg-success' : 'bg-danger'">
+                  {{ h.estatus }}
+                </span>
+              </td>
+
+              <td class="d-flex gap-2">
+
+                <button class="btn btn-warning btn-sm"
+                  (click)="editar(h.id)">
+                  Editar
+                </button>
+
+                <button class="btn btn-danger btn-sm"
+                  (click)="eliminar(h.id)">
+                  Eliminar
+                </button>
+
+              </td>
+
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,71 @@
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Listado de Habitaciones</h2>
+
+    <button class="btn btn-primary" (click)="guardarHabitaciones()">
+      + Nueva Habitación
+    </button>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body">
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Tipo</th>
+              <th>Piso</th>
+              <th>Precio/Noche</th>
+              <th>Capacidad</th>
+              <th>Estado</th>
+              <th>Descripción</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let h of habitaciones">
+
+              <td>{{ h.id }}</td>
+              <td>{{ h.tipo }}</td>
+              <td>{{ h.piso }}</td>
+              <td>${{ h.precioNoche }}</td>
+              <td>{{ h.capacidad }}</td>
+
+              <td>
+                <span class="badge" [ngClass]="{
+                    'bg-success': h.estado === 'DISPONIBLE',
+                    'bg-danger': h.estado === 'OCUPADA',
+                    'bg-warning text-dark': h.estado === 'MANTENIMIENTO'
+                  }">
+                  {{ h.estado }}
+                </span>
+              </td>
+
+              <td>{{ h.descripcion }}</td>
+
+              <td>
+                <button class="btn btn-sm" [ngClass]="{
+                  'btn-success': h.estado === 'DISPONIBLE',
+                  'btn-danger': h.estado === 'OCUPADA',
+                  'btn-warning': h.estado === 'MANTENIMIENTO'
+                }" (click)="cambiarEstado(h)">
+                  {{ h.estado }}
+                </button>
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>

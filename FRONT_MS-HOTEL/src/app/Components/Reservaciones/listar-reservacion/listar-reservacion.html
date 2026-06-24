@@ -1,0 +1,130 @@
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Reservaciones</h2>
+
+    <button class="btn btn-primary" routerLink="/guardar-reservacion">
+      + Nueva Reservación
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="text-center mb-3">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <!-- RESERVACIONES -->
+  <div *ngFor="let r of reservaciones" class="card shadow mb-4">
+
+    <!-- HEADER -->
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+      <span>Reservación #{{ r.id }}</span>
+
+      <span class="badge"
+        [ngClass]="{
+          'bg-primary': r.reservacion === 'REALIZADA',
+          'bg-warning text-dark': r.reservacion === 'PROCESADA',
+          'bg-success': r.reservacion === 'PAGADA',
+          'bg-danger': r.reservacion === 'CANCELADA'
+        }">
+        {{ r.reservacion }}
+      </span>
+    </div>
+
+    <!-- BODY -->
+    <div class="card-body">
+
+      <!-- INFO GENERAL -->
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <strong>Huésped:</strong> {{ r.huesped.nombre }}
+        </div>
+
+        <div class="col-md-4">
+          <strong>Fecha creación:</strong> {{ r.fechaCreacion }}
+        </div>
+
+        <div class="col-md-4">
+          <strong>Total:</strong> ${{ totalReserva(r) }}
+        </div>
+      </div>
+
+      <!-- BOTONES -->
+      <div class="d-flex gap-2 flex-wrap mb-3">
+
+        <button *ngIf="r.reservacion === 'REALIZADA'"
+                class="btn btn-success btn-sm"
+                (click)="procesar(r.id)">
+          Procesar
+        </button>
+
+        <button *ngIf="r.reservacion === 'PROCESADA'"
+                class="btn btn-warning btn-sm"
+                (click)="pagar(r.id)">
+          Pagar
+        </button>
+
+        <button *ngIf="r.reservacion !== 'PAGADA' && r.reservacion !== 'CANCELADA'"
+                class="btn btn-danger btn-sm"
+                (click)="cancelar(r.id)">
+          Cancelar
+        </button>
+
+        <button class="btn btn-outline-primary btn-sm"
+                data-bs-toggle="collapse"
+                [attr.data-bs-target]="'#huesped' + r.id">
+          Ver Huésped
+        </button>
+
+        <button class="btn btn-outline-secondary btn-sm"
+                data-bs-toggle="collapse"
+                [attr.data-bs-target]="'#habitacion' + r.id">
+          Ver Habitaciones
+        </button>
+
+      </div>
+
+      <!-- HUÉSPED -->
+      <div class="collapse mt-3" [id]="'huesped' + r.id">
+        <div class="card card-body bg-light">
+
+          <p><strong>Nombre:</strong> {{ r.huesped.nombre }}</p>
+          <p><strong>Email:</strong> {{ r.huesped.email }}</p>
+          <p><strong>Edad:</strong> {{ r.huesped.edad }}</p>
+          <p><strong>Teléfono:</strong> {{ r.huesped.telefono }}</p>
+          <p><strong>Estatus:</strong> {{ r.huesped.estatus }}</p>
+
+        </div>
+      </div>
+
+      <!-- HABITACIONES -->
+      <div class="collapse mt-3" [id]="'habitacion' + r.id">
+
+        <div class="card card-body bg-light mb-3"
+             *ngFor="let d of r.detalles">
+
+          <h6>Habitación #{{ d.habitacion.id }}</h6>
+
+          <p><strong>Tipo:</strong> {{ d.habitacion.tipo }}</p>
+          <p><strong>Piso:</strong> {{ d.habitacion.piso }}</p>
+          <p><strong>Capacidad:</strong> {{ d.habitacion.capacidad }}</p>
+          <p><strong>Precio noche:</strong> ${{ d.habitacion.precioNoche }}</p>
+
+          <hr>
+
+          <p><strong>Fecha inicio:</strong> {{ d.fechaInicio }}</p>
+          <p><strong>Fecha final:</strong> {{ d.fechaFinal }}</p>
+
+          <p><strong>Días:</strong> {{ calcularDias(d.fechaInicio, d.fechaFinal) }}</p>
+
+          <p><strong>Total habitación:</strong>
+            ${{ calcularDias(d.fechaInicio, d.fechaFinal) * d.habitacion.precioNoche }}
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
