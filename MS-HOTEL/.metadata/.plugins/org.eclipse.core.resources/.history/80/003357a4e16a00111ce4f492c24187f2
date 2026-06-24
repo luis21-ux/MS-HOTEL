@@ -1,0 +1,27 @@
+package com.mx.reservaciones.dto;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mx.reservaciones.entity.EstadoReservacion;
+import lombok.Data;
+
+@Data
+public class ReservacionResponseDTO {
+
+    private Integer id;
+    private Integer huespedId;
+    private EstadoReservacion reservacion;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime fechaCreacion;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime fechaInicio;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime fechaFinal;
+    private List<DetallesReservacionDTO> detalles;
+    private HuespedesDTO huesped;
+    private List<HabitacionesDTO> habitaciones;
+    private BigDecimal total;
+}

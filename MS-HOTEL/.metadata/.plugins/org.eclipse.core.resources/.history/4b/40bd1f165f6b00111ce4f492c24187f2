@@ -1,0 +1,5 @@
+package com.mx.Gateway.service;
+
+public class UsuarioService {
+
+}

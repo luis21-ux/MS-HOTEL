@@ -1,0 +1,5 @@
+package com.mx.Gateway.controller;
+
+public class UsuarioController {
+
+}

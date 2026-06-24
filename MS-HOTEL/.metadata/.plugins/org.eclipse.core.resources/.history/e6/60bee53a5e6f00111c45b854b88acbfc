@@ -1,0 +1,43 @@
+spring.application.name=Gateway
+
+server.port=9999
+
+#eureka
+eureka.instance.hostname=discovery-server-hotel
+eureka.client.service-url.defaultZone=http://discovery-server-hotel:8761/eureka
+eureka.instance.prefer-ip-address=true
+
+
+#Gateway
+spring.cloud.gateway.discovery.locator.enable= true
+spring.cloud.gateway.discovery.locator.lower-case-service.id=false
+
+#Rutas
+spring.cloud.gateway.server.webmvc.routes[0].id=MS-HABITACIONES
+spring.cloud.gateway.server.webmvc.routes[0].uri= lb://MS-HABITACIONES
+spring.cloud.gateway.server.webmvc.routes[0].predicates[0]=Path=/habitaciones/**
+
+spring.cloud.gateway.server.webmvc.routes[1].id=MS-HUESPEDES
+spring.cloud.gateway.server.webmvc.routes[1].uri= lb://MS-HUESPEDES
+spring.cloud.gateway.server.webmvc.routes[1].predicates[0]=Path=/huespedes/**
+
+spring.cloud.gateway.server.webmvc.routes[2].id=MS-ORDENES
+spring.cloud.gateway.server.webmvc.routes[2].uri= lb://MS-RESERVACIONES
+spring.cloud.gateway.server.webmvc.routes[2].predicates[0]=Path=/reservaciones/**
+
+spring.datasource.url=jdbc:oracle:thin:@oracle-db:1521/FREEPDB1
+#usuario de la bd donde se conectrara Spring
+spring.datasource.username=Enucom16
+spring.datasource.password=1234
+
+#configuracion del hibernate
+spring.jpa.hibernate.ddl-auto=update
+#driver de oracle
+spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
+#tipo de bd
+spring.jpa.database=oracle
+#Dialecto de hibernate
+spring.jpa.database-platform=org.hibernate.dialect.OracleDialect
+#Mostramos sql en consola
+spring.jpa.properties.hibernate.format-sql=true
+

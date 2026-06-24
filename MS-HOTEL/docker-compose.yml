@@ -1,0 +1,56 @@
+services:
+
+  discovery-server:
+    build: ./DiscoveryServer
+    container_name: discovery-server-hotel
+    ports:
+      - "8761:8761"
+    networks:
+      - reserva-network
+
+  ms-habitaciones:
+    build: ./MS-HABITACIONES
+    container_name: ms-habitaciones
+    ports:
+      - "8081:8081"
+    depends_on:
+      - discovery-server
+    networks:
+      - reserva-network
+
+  ms-huespedes:
+    build: ./MS-HUESPEDES
+    container_name: ms-huespedes
+    ports:
+      - "8082:8082"
+    depends_on:
+      - discovery-server
+    networks:
+      - reserva-network
+
+  ms-reservaciones:
+    build: ./MS-RESERVACIONES
+    container_name: ms-reservaciones
+    ports:
+      - "8083:8083"
+    depends_on:
+      - discovery-server
+    networks:
+      - reserva-network
+
+  gateway:
+    build: ./Gateway
+    container_name: gateway-hotel
+    ports:
+      - "9999:9999"
+    depends_on:
+      - discovery-server
+    networks:
+      - reserva-network
+
+
+networks:
+  reserva-network:
+    external: true
+
+  

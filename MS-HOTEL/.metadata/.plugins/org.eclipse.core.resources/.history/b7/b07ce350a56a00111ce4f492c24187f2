@@ -1,0 +1,16 @@
+package com.mx.reservaciones.dto;
+
+import java.util.List;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class ReservacionRequestDTO {
+
+	@NotNull(message = "El ID del huesped es obligatorio")
+	private Integer huespedId;
+	@NotNull(message = "El ID de la habitacion es obligatorio")
+	 List<Integer> habitacionId;
+
+}

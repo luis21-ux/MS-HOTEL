@@ -1,0 +1,150 @@
+package com.mx.reservaciones.service;
+
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.modelmapper.ModelMapper;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestTemplate;
+
+import com.mx.reservaciones.client.HabitacionesClient;
+import com.mx.reservaciones.dao.IReservacion;
+import com.mx.reservaciones.dto.HabitacionesDTO;
+import com.mx.reservaciones.dto.HuespedesDTO;
+import com.mx.reservaciones.dto.ReservacionRequestDTO;
+import com.mx.reservaciones.dto.ReservacionResponseDTO;
+import com.mx.reservaciones.entity.DetallesReservacion;
+import com.mx.reservaciones.entity.EstadoReservacion;
+import com.mx.reservaciones.entity.Reservacion;
+import com.mx.reservaciones.exception.ReglaNegocioException;
+import com.mx.reservaciones.exception.ResourceNotFoundException;
+
+import feign.FeignException;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ReservacionesService {
+
+	private final IReservacion dao;
+	private final ModelMapper mapper;
+	private final HabitacionesClient habitacionesClient;
+	
+	private final String URL_HUESPEDES = "http://localhost:8082/huespedes/";
+	
+	
+	public List<ReservacionResponseDTO>listar(){
+		return dao.findAll().stream()
+				.map(reservacion -> mapper.map(reservacion, ReservacionResponseDTO.class)).toList();
+	}
+	
+	@Transactional
+	public ReservacionResponseDTO crearReservacion(ReservacionRequestDTO request) {
+
+	    // Validar huésped
+	    HuespedesDTO huespedes;
+	    RestTemplate rt = new RestTemplate();
+	    try {
+	        huespedes = rt.getForObject(URL_HUESPEDES + request.getHuespedId(), HuespedesDTO.class);
+	    } catch (HttpClientErrorException.NotFound ex) {
+	        throw new ResourceNotFoundException("El huésped no existe");
+	    }
+	    if (!"ACTIVO".equals(huespedes.getEstatus())) {
+	        throw new ReglaNegocioException("El huésped está INACTIVO");
+	    }
+
+	    // Crear reservación
+	    Reservacion reservacion = new Reservacion();
+	    reservacion.setHuespedId(request.getHuespedId());
+
+	    List<DetallesReservacion> detalles = new ArrayList<>();
+	    BigDecimal total = BigDecimal.ZERO;
+
+	   
+	    for (Integer habitacionId : request.getHabitacionId()) {
+	        HabitacionesDTO habitacion;
+	        try {
+	            habitacion = habitacionesClient.buscarHabitacion(habitacionId);
+	        } catch (FeignException.NotFound e) {
+	            throw new ResourceNotFoundException("La habitación con id " + habitacionId + " no existe");
+	        }
+
+	        if (!"ACTIVO".equals(habitacion.getEstado())) {
+	            throw new ReglaNegocioException("La habitación con id " + habitacionId + " está INACTIVA");
+	        }
+
+	       
+	        DetallesReservacion detalle = new DetallesReservacion();
+	        detalle.setReservacion(reservacion);
+	        detalle.setFechaInicio(LocalDateTime.now());
+	        detalle.setFechaFinal(LocalDateTime.now().plusDays(1)); // ejemplo: 1 noche
+	        detalle.setTotalCalculado(habitacion.getPrecioNoche());
+
+	        detalles.add(detalle);
+
+	        // Sumar al total
+	        total = total.add(BigDecimal.valueOf(habitacion.getPrecioNoche()));
+	    }
+
+	    reservacion.setDetalles(detalles);
+
+	    Reservacion saved = dao.save(reservacion);
+
+	    ReservacionResponseDTO response = mapper.map(saved, ReservacionResponseDTO.class);
+	    
+	    response.setTotal(total);
+	    return response;
+	}
+	
+	@Transactional
+	public ReservacionResponseDTO procesarReservacion(Integer id) {
+	    Reservacion reservacion = dao.findById(id)
+	        .orElseThrow(() -> new ResourceNotFoundException("Reservación no encontrada"));
+
+	    if (reservacion.getReservacion() != EstadoReservacion.REALIZADA) {
+	        throw new ReglaNegocioException("Solo se puede procesar una reservación en estado REALIZADA");
+	    }
+
+	    reservacion.setReservacion(EstadoReservacion.PROCESADA);
+	    Reservacion saved = dao.save(reservacion);
+	    return mapper.map(saved, ReservacionResponseDTO.class);
+	}
+
+	@Transactional
+	public ReservacionResponseDTO pagarReservacion(Integer id) {
+	    Reservacion reservacion = dao.findById(id)
+	        .orElseThrow(() -> new ResourceNotFoundException("Reservación no encontrada"));
+
+	    if (reservacion.getReservacion() != EstadoReservacion.PROCESADA) {
+	        throw new ReglaNegocioException("Solo se puede pagar una reservación en estado PROCESADA");
+	    }
+
+	    reservacion.setReservacion(EstadoReservacion.PAGADA);
+	    Reservacion saved = dao.save(reservacion);
+	    return mapper.map(saved, ReservacionResponseDTO.class);
+	}
+
+	@Transactional
+	public ReservacionResponseDTO cancelarReservacion(Integer id) {
+	    Reservacion reservacion = dao.findById(id)
+	        .orElseThrow(() -> new ResourceNotFoundException("Reservación no encontrada"));
+
+	    if (reservacion.getReservacion() == EstadoReservacion.PAGADA) {
+	        throw new ReglaNegocioException("No se puede cancelar una reservación PAGADA");
+	    }
+
+	    reservacion.setReservacion(EstadoReservacion.CANCELADA);
+
+	    // liberar habitación
+	    habitacionesClient.buscarHabitacion(reservacion.getHabitacionId());
+
+	    Reservacion saved = dao.save(reservacion);
+	    return mapper.map(saved, ReservacionResponseDTO.class);
+	}
+
+}
